@@ -19,6 +19,13 @@ class SettingsService {
   bool haptics = true;
   int maxRecordingSeconds = 30; // 10–60
 
+  // Current usability-test participant number — tags the auto session log.
+  int participant = 1;
+
+  // ── Pixel Sort effect ────────────────────────────────────────────────────
+  double pixelSortIntensity = 0.6; // 0.0–1.0 — strength of the sound colour cast
+  bool pixelSortVertical = true; // true = sort columns, false = sort rows
+
   // ─────────────────────────────────────────────────────────────────────────
 
   Future<void> load() async {
@@ -56,6 +63,12 @@ class SettingsService {
     haptics = (general['haptics'] as bool?) ?? true;
     maxRecordingSeconds =
         (general['maxRecordingSeconds'] as num?)?.toInt() ?? 30;
+    participant = (general['participant'] as num?)?.toInt() ?? 1;
+
+    final pixelSort = json['pixelSort'] as Map<String, dynamic>? ?? {};
+    pixelSortIntensity =
+        (pixelSort['intensity'] as num?)?.toDouble() ?? 0.6;
+    pixelSortVertical = (pixelSort['vertical'] as bool?) ?? true;
   }
 
   Map<String, dynamic> _toJson() => {
@@ -68,6 +81,11 @@ class SettingsService {
         'general': {
           'haptics': haptics,
           'maxRecordingSeconds': maxRecordingSeconds,
+          'participant': participant,
+        },
+        'pixelSort': {
+          'intensity': pixelSortIntensity,
+          'vertical': pixelSortVertical,
         },
       };
 

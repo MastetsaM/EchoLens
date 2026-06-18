@@ -78,12 +78,16 @@ class VideoEffectRecorder {
     return (_frameCount / elapsedSec).clamp(1.0, 30.0);
   }
 
-  /// Encode captured frames + camera audio into a new MP4.
+  /// Encode captured frames into a new MP4, taking the audio track from either
+  /// a camera video ([cameraVideoPath]) or a raw mono s16le 44.1k PCM file
+  /// ([audioPcmPath], used by Pixel Sort which has no camera video). If neither
+  /// is given the clip is silent.
   ///
   /// Returns the output path on success, null if ffmpeg failed or no frames
   /// were captured.
   Future<String?> compose({
-    required String cameraVideoPath,
+    String? cameraVideoPath,
+    String? audioPcmPath,
     required String outputPath,
     ProgressCallback? onProgress,
   }) async {
@@ -93,18 +97,32 @@ class VideoEffectRecorder {
     final totalFrames = _frameCount;
     final totalMs = (totalFrames / fps * 1000).round();
 
+    // Audio input + mapping vary by source.
+    final String audioInput;
+    final String audioMap;
+    if (audioPcmPath != null) {
+      audioInput = '-f s16le -ar 44100 -ac 1 -i $audioPcmPath ';
+      audioMap = '-map 1:a:0? ';
+    } else if (cameraVideoPath != null) {
+      audioInput = '-i $cameraVideoPath ';
+      audioMap = '-map 1:a:0? ';
+    } else {
+      audioInput = '';
+      audioMap = '';
+    }
+
     // Input fps matches actual capture rate.
     // Output is forced to 30fps via frame duplication so playback is smooth
     // regardless of how fast each frame was captured.
     final cmd = '-framerate $fps '
         '-i ${_frameDir!.path}/f%06d.png '
-        '-i $cameraVideoPath '
+        '$audioInput'
         '-r 30 '
         '-c:v libx264 '
         '-pix_fmt yuv420p '
         '-c:a aac '
         '-map 0:v:0 '
-        '-map 1:a:0? '
+        '$audioMap'
         '-shortest '
         '-y '
         '$outputPath';

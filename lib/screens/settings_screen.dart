@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../services/event_log.dart';
 import '../services/settings_service.dart';
+import 'usability_test_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,6 +12,12 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _s = SettingsService.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    EventLog.instance.log('settings_open');
+  }
 
   Widget _soundSection() {
     return _Section(
@@ -93,6 +101,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _pixelSortSection() {
+    return _Section(
+      title: 'Pixel Sort effect',
+      children: [
+        _SliderTile(
+          label: 'Colour intensity',
+          hint: 'How strongly sound tints the sorted streaks',
+          value: _s.pixelSortIntensity,
+          min: 0,
+          max: 1,
+          divisions: 20,
+          format: (v) => '${(v * 100).round()}%',
+          onChanged: (v) => setState(() => _s.pixelSortIntensity = v),
+          onChangeEnd: (_) => _s.save(),
+        ),
+        SwitchListTile(
+          title: const Text('Sort vertically',
+              style: TextStyle(color: Colors.white)),
+          subtitle: const Text('On = columns · Off = rows',
+              style: TextStyle(color: Colors.white24, fontSize: 11)),
+          value: _s.pixelSortVertical,
+          activeThumbColor: const Color(0xFFFFD600),
+          onChanged: (v) {
+            setState(() => _s.pixelSortVertical = v);
+            _s.save();
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _facilitatorSection() {
+    return _Section(
+      title: 'Facilitator',
+      children: [
+        ListTile(
+          leading: const Icon(Icons.timer_outlined, color: Colors.white70),
+          title: const Text('Session log',
+              style: TextStyle(color: Colors.white)),
+          subtitle: const Text('Auto-timed milestones · CSV export',
+              style: TextStyle(color: Colors.white24, fontSize: 11)),
+          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const UsabilityTestScreen()),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,7 +164,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         children: [
           _soundSection(),
+          _pixelSortSection(),
           _generalSection(),
+          _facilitatorSection(),
           const SizedBox(height: 32),
         ],
       ),

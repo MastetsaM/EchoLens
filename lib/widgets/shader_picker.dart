@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
 
+/// How an effect is rendered. GL shaders run on the native renderer and only
+/// react to sound; [pixelSort] is a Dart CPU effect that transforms the camera
+/// image itself (see [[planning/specs/pixel-sort-effect_spec]]).
+enum EffectKind { glShader, pixelSort }
+
 class BundledShader {
   final String id;
   final String name;
+
+  /// Flutter asset key for the GLSL source. Empty for non-shader effects.
   final String assetPath;
   final IconData icon;
+  final EffectKind kind;
 
   const BundledShader({
     required this.id,
     required this.name,
-    required this.assetPath,
     required this.icon,
+    this.assetPath = '',
+    this.kind = EffectKind.glShader,
   });
 }
 
@@ -26,6 +35,12 @@ const bundledShaders = [
     name: 'Amplitude Pixelate',
     assetPath: 'assets/shaders/amplitude_pixelate.frag',
     icon: Icons.grid_on,
+  ),
+  BundledShader(
+    id: 'pixel_sort',
+    name: 'Pixel Sort',
+    icon: Icons.sort,
+    kind: EffectKind.pixelSort,
   ),
 ];
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -94,13 +95,33 @@ class AudioService {
     _recorder?.dispose();
     _recorder = null;
     _buf.clear();
+    _pcmSink?.close();
+    _pcmSink = null;
     if (!_ampCtrl.isClosed) _ampCtrl.close();
     if (!_frameCtrl.isClosed) _frameCtrl.close();
   }
 
   // ── PCM ingestion ──────────────────────────────────────────────────────────
 
+  // Optional raw-PCM capture to a file, used to give Pixel Sort videos their
+  // audio track (the bytes are already s16le mono 44.1k — ffmpeg reads them
+  // directly with `-f s16le -ar 44100 -ac 1`).
+  IOSink? _pcmSink;
+
+  /// Begin writing the live PCM to [path]. Call [stopPcmCapture] to finish.
+  void startPcmCapture(String path) {
+    _pcmSink = File(path).openWrite();
+  }
+
+  Future<void> stopPcmCapture() async {
+    final sink = _pcmSink;
+    _pcmSink = null;
+    await sink?.flush();
+    await sink?.close();
+  }
+
   void _onBytes(Uint8List bytes) {
+    _pcmSink?.add(bytes);
     // PCM16 little-endian: 2 bytes per sample
     for (int i = 0; i + 1 < bytes.length; i += 2) {
       int v = bytes[i] | (bytes[i + 1] << 8);

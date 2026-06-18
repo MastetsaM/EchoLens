@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
+import '../services/event_log.dart';
 import '../services/media_index_service.dart';
 import '../services/settings_service.dart';
 import '../services/video_compositor.dart';
@@ -49,6 +50,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
   @override
   void initState() {
     super.initState();
+    EventLog.instance
+        .log('preview_open', widget.isVideo ? 'video' : 'photo');
     _showEdited = widget.effectEnabled;
     if (widget.isVideo) _initVideos();
   }
@@ -137,6 +140,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       } catch (_) {}
 
       await _deleteTemp();
+      EventLog.instance
+          .log('media_saved', widget.isVideo ? 'video' : 'photo');
       if (SettingsService.instance.haptics) HapticFeedback.mediumImpact();
 
       if (mounted) {
@@ -157,6 +162,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
   }
 
   Future<void> _discard() async {
+    EventLog.instance.log('media_discarded');
     await _originalCtrl?.setVolume(0);
     await _editedCtrl?.setVolume(0);
     await _deleteTemp();

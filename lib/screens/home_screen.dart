@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../services/event_log.dart';
 import 'camera_screen.dart';
 import 'gallery_screen.dart';
 import 'permission_denied_screen.dart';
@@ -13,6 +14,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   Future<void> _onOpenCamera(BuildContext context) async {
+    EventLog.instance.log('tap_camera');
     final cameraStatus = await Permission.camera.request();
     final micStatus = await Permission.microphone.request();
 
@@ -53,19 +55,23 @@ class HomeScreen extends StatelessWidget {
               _HomeButton(
                 icon: Icons.photo_library_outlined,
                 label: 'Gallery',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                      builder: (_) => const GalleryScreen()),
-                ),
+                onTap: () {
+                  EventLog.instance.log('tap_gallery');
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const GalleryScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               _HomeButton(
                 icon: Icons.settings_outlined,
                 label: 'Settings',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                      builder: (_) => const SettingsScreen()),
-                ),
+                onTap: () {
+                  EventLog.instance.log('tap_settings');
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  );
+                },
               ),
               const Spacer(flex: 2),
             ],

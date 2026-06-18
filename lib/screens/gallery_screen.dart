@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import '../services/event_log.dart';
 import '../services/media_index_service.dart';
 
 class GalleryScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   void initState() {
     super.initState();
+    EventLog.instance.log('gallery_open');
     _entries = MediaIndexService.instance.entries;
   }
 
