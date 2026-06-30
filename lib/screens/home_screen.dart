@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../services/event_log.dart';
+import '../services/settings_service.dart';
 import 'camera_screen.dart';
 import 'gallery_screen.dart';
 import 'permission_denied_screen.dart';
@@ -10,8 +11,64 @@ import 'settings_screen.dart';
 const _bgColor = Color(0xFFB00039);
 const _accentColor = Color(0xFFFFD600);
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Show the photosensitivity warning once, on first launch.
+    if (!SettingsService.instance.photosensitivityAck) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showPhotosensitivityWarning();
+      });
+    }
+  }
+
+  Future<void> _showPhotosensitivityWarning() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        icon: const Icon(Icons.warning_amber_rounded,
+            color: _accentColor, size: 40),
+        title: const Text(
+          'Photosensitivity warning',
+          style: TextStyle(color: Colors.white),
+          textAlign: TextAlign.center,
+        ),
+        content: const Text(
+          'EchoLens overlays flashing, rapidly changing, sound-reactive '
+          'visual effects on the camera feed.\n\n'
+          'A small percentage of people may experience seizures when exposed '
+          'to flashing lights or patterns. If you, or anyone in your family, '
+          'has a history of photosensitive epilepsy, do not use this app and '
+          'inform the facilitator.\n\n'
+          'Stop immediately and consult a doctor if you feel dizziness, '
+          'altered vision, disorientation, or any involuntary movement.',
+          style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              SettingsService.instance.photosensitivityAck = true;
+              await SettingsService.instance.save();
+              if (ctx.mounted) Navigator.of(ctx).pop();
+            },
+            child: const Text('I understand',
+                style: TextStyle(
+                    color: _accentColor, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _onOpenCamera(BuildContext context) async {
     EventLog.instance.log('tap_camera');

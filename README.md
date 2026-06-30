@@ -26,9 +26,16 @@ The app requires camera and microphone access. On first launch, grant both when 
 
 ## Features
 
-- Live camera feed with sound-reactive effect overlay
-- Three effects: Color Tint, Particle Burst, Glitch
-- Tap screen to toggle effect on/off
-- Capture photos with effect composited — preview before saving
-- Record video up to 30 seconds
+- Live camera feed with a sound-reactive effect overlay, driven by real-time
+  audio analysis (amplitude, bass/mid/treble bands, and beat detection)
+- Three effects, chosen from a bottom-sheet selector:
+  - **Frequency Colour** — full-screen tint driven by the frequency bands
+  - **Amplitude Pixelate** — pixelation grid that pulses with loudness
+  - **Pixel Sort** — sorts the camera image by brightness, tinted by sound
+    (the only effect that uses both the microphone *and* the camera image)
+- Capture photos with the effect baked in — preview before saving
+- Record video up to 30 seconds with the effect baked in
+- Gallery to browse, view full-screen, and delete saved media
+- Settings: sound sensitivity, smoothing, haptics, max recording duration
 - Sound level bar showing mic input in real time
+- Haptic feedback and a one-time photosensitivity warning on first launch

@@ -19,6 +19,10 @@ class SettingsService {
   bool haptics = true;
   int maxRecordingSeconds = 30; // 10–60
 
+  // Whether the user has acknowledged the photosensitivity / flashing-lights
+  // warning. Shown once on first launch (see HomeScreen).
+  bool photosensitivityAck = false;
+
   // Current usability-test participant number — tags the auto session log.
   int participant = 1;
 
@@ -63,6 +67,7 @@ class SettingsService {
     haptics = (general['haptics'] as bool?) ?? true;
     maxRecordingSeconds =
         (general['maxRecordingSeconds'] as num?)?.toInt() ?? 30;
+    photosensitivityAck = (general['photosensitivityAck'] as bool?) ?? false;
     participant = (general['participant'] as num?)?.toInt() ?? 1;
 
     final pixelSort = json['pixelSort'] as Map<String, dynamic>? ?? {};
@@ -81,6 +86,7 @@ class SettingsService {
         'general': {
           'haptics': haptics,
           'maxRecordingSeconds': maxRecordingSeconds,
+          'photosensitivityAck': photosensitivityAck,
           'participant': participant,
         },
         'pixelSort': {
